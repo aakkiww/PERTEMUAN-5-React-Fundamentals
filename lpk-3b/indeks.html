@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Fundamental - Preview Langsung</title>
+    <link rel="stylesheet" href="./src/App.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState } = React;
+
+      function Header({ title, subtitle, totalTasks, completedTasks }) {
+        return (
+          <header className="app-header">
+            <h1>{title}</h1>
+            <p className="subtitle">{subtitle}</p>
+            <div className="stats-bar">
+              <span>Total Tugas: <strong>{totalTasks}</strong></span>
+              <span>Selesai: <strong>{completedTasks}</strong></span>
+            </div>
+          </header>
+        );
+      }
+
+      function TaskForm({ onAddTask }) {
+        const [taskTitle, setTaskTitle] = useState('');
+        const [courseName, setCourseName] = useState('');
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          if (!taskTitle.trim()) return;
+          onAddTask({
+            id: Date.now(),
+            title: taskTitle.trim(),
+            course: courseName.trim() || 'Umum',
+            completed: false,
+          });
+          setTaskTitle('');
+        };
+
+        return (
+          <form className="task-form" onSubmit={handleSubmit}>
+            <input
+              type="text"
+              placeholder="Masukkan nama tugas baru..."
+              value={taskTitle}
+              onChange={(e) => setTaskTitle(e.target.value)}
+              required
+            />
+            <input
+              type="text"
+              placeholder="Mata kuliah..."
+              value={courseName}
+              onChange={(e) => setCourseName(e.target.value)}
+            />
+            <button type="submit">Tambah Tugas</button>
+          </form>
+        );
+      }
+
+      function TaskCard({ task, onToggle, onDelete }) {
+        return (
+          <div className={`task-card ${task.completed ? 'completed' : ''}`}>
+            <div className="task-info">
+              <span className="course-badge">{task.course}</span>
+              <h3>{task.title}</h3>
+            </div>
+            <div className="task-actions">
+              <button type="button" className="btn-toggle" onClick={() => onToggle(task.id)}>
+                {task.completed ? 'Batalkan' : 'Selesai'}
+              </button>
+              <button type="button" className="btn-delete" onClick={() => onDelete(task.id)}>
+                Hapus
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      const INITIAL_TASKS = [
+        {
+          id: 1,
+          title: 'Membuat Komponen Functional dan JSX',
+          course: 'Pemrograman Berbasis Platform',
+          completed: true,
+        },
+        {
+          id: 2,
+          title: 'Menerapkan Props dan State (useState)',
+          course: 'Pemrograman Berbasis Platform',
+          completed: false,
+        },
+      ];
+
+      function App() {
+        const [tasks, setTasks] = useState(INITIAL_TASKS);
+
+        const handleAddTask = (newTask) => setTasks((prev) => [newTask, ...prev]);
+        const handleToggleTask = (id) =>
+          setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
+        const handleDeleteTask = (id) =>
+          setTasks((prev) => prev.filter((t) => t.id !== id));
+
+        const completedCount = tasks.filter((t) => t.completed).length;
+
+        return (
+          <div className="app-container">
+            <Header
+              title="Daftar Tugas Mahasiswa (React Fundamental)"
+              subtitle="Kelompok 1 - TI24D | Universitas Muhammadiyah Cirebon"
+              totalTasks={tasks.length}
+              completedTasks={completedCount}
+            />
+            <main className="app-main">
+              <TaskForm onAddTask={handleAddTask} />
+              <section className="task-list">
+                {tasks.length === 0 ? (
+                  <p className="empty-state">Belum ada tugas. Silakan tambahkan tugas baru.</p>
+                ) : (
+                  tasks.map((task) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      onToggle={handleToggleTask}
+                      onDelete={handleDeleteTask}
+                    />
+                  ))
+                )}
+              </section>
+            </main>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
